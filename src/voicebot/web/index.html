@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mag-usapp: CurieMeowPay voice assistant (demo)</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#151515,#eee);--bg:light-dark(#f4f2ee,#161514);--panel:light-dark(#fff,#211f1d);--line:light-dark(#d6d2cb,#3a3733);
+ --acc:light-dark(#0b6b5f,#2a9d8c);--on-acc:light-dark(#fff,#06201c);--hot:light-dark(#b3261e,#e0675f);--on-hot:light-dark(#fff,#2a0806);
+ --mute:light-dark(#5f5a54,#a7a19a);--me:light-dark(#e6f1ee,#1c2a27);--badge:light-dark(#3d2f63,#c7b8f0);--on-badge:light-dark(#fff,#1d1433)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}h1{font-size:24px;margin:0}p.sub{color:var(--mute);margin:4px 0 18px}
+.note{font-size:13px;color:var(--mute);border:1px solid var(--line);padding:8px 10px;background:var(--panel);border-radius:8px}
+.pill{display:inline-block;font:600 12px/1.6 system-ui;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--panel)}
+.pill.lang{color:var(--acc);border-color:var(--acc)}
+button,a,input{border-radius:10px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#talk{display:block;width:100%;min-height:96px;margin:18px 0;font:600 20px system-ui;border:0;border-radius:12px;background:var(--acc);color:var(--on-acc);cursor:pointer;touch-action:none;user-select:none}
+#talk.rec{background:var(--hot);color:var(--on-hot)}#talk:disabled{opacity:.6;cursor:wait}
+form{display:flex;gap:8px}input{flex:1;min-height:44px;font:16px system-ui;padding:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button.s{min-height:44px;font:600 15px system-ui;padding:10px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.s:disabled{opacity:.55;cursor:default}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+#status{min-height:0}#status:not(:empty){margin-top:12px;border:1px solid var(--hot);border-left-width:6px;border-radius:10px;padding:10px 14px;background:var(--panel)}
+#status.busy:not(:empty){border-color:var(--line);color:var(--mute)}
+#log{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--panel)}
+.msg.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:4px}.msg.bot{align-self:flex-start;border-bottom-left-radius:4px}
+.who{display:flex;align-items:center;gap:8px;font:600 13px system-ui;color:var(--mute);margin-bottom:2px}
+.text{margin:0;overflow-wrap:anywhere}
+.badge{display:inline-block;font:600 12px/1.5 ui-monospace,monospace;padding:0 6px;border-radius:6px;background:var(--badge);color:var(--on-badge)}
+.t{font:12px ui-monospace,monospace;color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
+a{color:var(--acc)}
+@media (max-width:640px){.msg{max-width:96%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Mag-usapp</h1><span class="pill">CurieMeowPay: fictional demo e-wallet</span></header>
+<p class="sub">Push-to-talk version. Speak Tagalog, English or Taglish: balance, block a card, transfer status, fees, or report a scam.</p>
+<p class="note">Test data only: do not say real card numbers or personal details. What you say is redacted before the assistant sees it; audio is not stored.</p>
+<button id="talk" type="button" aria-label="Hold to talk">Hold to talk (or hold Space or Enter)</button>
+<form id="tf"><input id="ti" placeholder="...or type what you would say" aria-label="Type a message"><button class="s" id="sendBtn">Send</button></form>
+<div class="row"><a href="./">Live voice call</a><button id="endSession" class="s" type="button" disabled>End session</button></div>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="log" aria-live="polite"></div>
+</main>
+<script>
+// One turn at a time. A turn is reserved from the moment Talk is pressed (before the microphone permission
+// resolves) or text is sent, until its reply arrives, fails, times out or End session cancels it. Every capture
+// and request carries the session generation it started in; anything from an older generation is discarded.
+const TURN_MS=30000;
+let session=null,generation=0,busy=false,capture=null,inflight=null;
+const $=id=>document.getElementById(id);
+const btn=$('talk'),log=$('log'),end=$('endSession'),statusText=$('status'),input=$('ti'),sendBtn=$('sendBtn');
+const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+const IDLE='Hold to talk (or hold Space or Enter)';
+function forget(id){if(id)fetch('api/session/close',{method:'POST',body:new URLSearchParams({session:id}),keepalive:true}).catch(()=>{})}
+function note(text,isBusy){statusText.className=isBusy?'busy':'';statusText.textContent=text}
+// While a turn is reserved, typing and sending rest. Talk stays usable during a recording so it can be released,
+// and End session stays usable so a slow first turn can always be cancelled.
+function setBusy(on,text){busy=on;input.disabled=on;sendBtn.disabled=on;btn.disabled=on&&!(capture&&!capture.sent);
+ end.disabled=!(on||session);if(!on)btn.textContent=IDLE;note(on?(text||'Thinking...'):'',on)}
+function stopTracks(st){if(st)st.getTracks().forEach(t=>t.stop())}
+function cancelCapture(){const c=capture;capture=null;if(!c)return;c.cancelled=true;
+ if(c.rec&&c.rec.state==='recording'){try{c.rec.stop()}catch(e){}}stopTracks(c.stream);btn.classList.remove('rec')}
+function closeSession(){generation++;cancelCapture();if(inflight){inflight.abort();inflight=null}forget(session);session=null;
+ log.replaceChildren();setBusy(false)}
+end.addEventListener('click',closeSession);addEventListener('pagehide',closeSession);
+// End session discards a recording before the press moves focus, so the blur below can never send it first.
+end.addEventListener('pointerdown',()=>discard());
+// Losing focus is never consent to send: a recording in progress is discarded, not uploaded.
+function discard(){if(!capture)return;cancelCapture();setBusy(false);note('Recording cancelled.')}
+// Transcript: oldest first, built from text nodes only. Redacted values show as privacy badges.
+const TOKEN=/(\[[A-Z]+(?:_\d+)?\])/;
+const STAGE={stt_ms:'speech to text',core_ms:'reply',tts_ms:'voice',round_trip_ms:'round trip'};
+function bubble(who,cls,text,lang,timings){const el=document.createElement('div');el.className='msg '+cls;
+ const head=document.createElement('div');head.className='who';head.append(document.createTextNode(who));
+ if(lang){const p=document.createElement('span');p.className='pill lang';p.textContent=lang==='tl'?'TL':'EN';head.append(p)}
+ const body=document.createElement('p');body.className='text';
+ for(const part of String(text||'').split(TOKEN)){if(!part)continue;
+  if(TOKEN.test(part)){const b=document.createElement('span');b.className='badge';b.textContent=part;b.title='Redacted before the assistant saw it';body.append(b)}
+  else body.append(document.createTextNode(part))}
+ el.append(head,body);
+ const tm=Object.entries(timings||{}).filter(([k,v])=>v!=null&&STAGE[k]).map(([k,v])=>STAGE[k]+' '+Math.round(v)+' ms');
+ if(tm.length){const t=document.createElement('div');t.className='t';t.textContent=tm.join(', ');el.append(t)}
+ log.append(el);el.scrollIntoView({block:'nearest',behavior:reduced.matches?'auto':'smooth'});return el}
+function show(d,clientMs){bubble('You (redacted)','me',d.user_redacted);
+ const el=bubble('CurieMeowPay assistant','bot',d.reply,d.lang,{...d.timings,round_trip_ms:clientMs});
+ if(d.audio_b64){const audio=new Audio(`data:audio/${d.audio_format==='wav'?'wav':'mpeg'};base64,${d.audio_b64}`);
+  audio.play().catch(()=>{audio.controls=true;el.append(audio)})}}
+// The single way a turn reaches the server. A request is bounded by TURN_MS and cancelled by End session.
+async function send(fd,gen){if(gen!==generation)return;const ctl=new AbortController();inflight=ctl;
+ const timer=setTimeout(()=>ctl.abort(),TURN_MS);fd.append('session',session||'');const s=performance.now();setBusy(true);
+ try{const r=await fetch(fd.has('audio')?'api/turn':'api/text',{method:'POST',body:fd,signal:ctl.signal});const d=await r.json();
+  if(gen!==generation){forget(d.session);return}
+  setBusy(false);
+  if(!r.ok){note(typeof d.detail==='string'?d.detail:'Could not send this turn. Try again.');return}
+  session=d.session;end.disabled=false;show(d,Math.round(performance.now()-s))}
+ catch(e){if(gen===generation){setBusy(false);note(ctl.signal.aborted?'The assistant took too long to answer. Try again.':'Could not reach the assistant. Check your connection, then try again.')}}
+ finally{clearTimeout(timer);if(inflight===ctl)inflight=null}}
+const MIC={NotAllowedError:'Microphone access is blocked. Allow the microphone in your browser address bar, or type below instead.',
+ SecurityError:'Microphone access is blocked on this page. Allow it in your browser settings, or type below instead.',
+ NotFoundError:'No microphone was found. Connect one, or type below instead.',
+ NotReadableError:'Another app is using the microphone. Close it, or type below instead.'};
+async function start(e){if(e)e.preventDefault();if(busy||capture)return;
+ const c={by:e?(e.type==='keydown'?'key:'+e.code:'pointer:'+e.pointerId):'',gen:generation,released:false,cancelled:false,sent:false,rec:null,stream:null,chunks:[]};capture=c;
+ setBusy(true,'Waiting for the microphone...');btn.disabled=false;
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+ catch(err){if(capture===c){capture=null;setBusy(false);note(MIC[err.name]||'Could not start the microphone. Type below instead.')}return}
+ c.stream=st;
+ if(capture!==c||c.released||c.cancelled||c.gen!==generation){stopTracks(st);if(capture===c){capture=null;setBusy(false)}return}
+ try{c.rec=new MediaRecorder(st)}catch(err){stopTracks(st);capture=null;setBusy(false);note('This browser cannot record here. Type below instead.');return}
+ c.rec.ondataavailable=x=>c.chunks.push(x.data);
+ c.rec.onstop=()=>{stopTracks(st);if(c.cancelled||c.gen!==generation||capture!==c)return;
+  c.sent=true;capture=null;const fd=new FormData();fd.append('audio',new Blob(c.chunks,{type:c.rec.mimeType}),'turn.webm');send(fd,c.gen)};
+ c.rec.onerror=()=>{if(capture===c){cancelCapture();setBusy(false);note('Recording stopped because of a microphone error. Try again, or type below.')}};
+ try{c.rec.start()}catch(err){if(capture===c){cancelCapture();setBusy(false);note('This browser cannot record here. Type below instead.')}else stopTracks(st);return}
+ btn.classList.add('rec');btn.textContent='Listening... release to send';note('Listening...',true)}
+// Only the input that started a recording ends it: a key's own keyup, or the same pointer's up, leave or cancel.
+// A keyboard recording ignores the mouse wandering off the button; it ends on its key's release, blur or End.
+function stop(e,by){if(e)e.preventDefault();const c=capture;if(!c||c.by!==by)return;
+ if(!c.rec){c.released=true;return}  // released before the microphone opened: start() abandons it
+ if(c.rec.state==='recording'){c.rec.stop();btn.classList.remove('rec');btn.disabled=true;btn.textContent='Thinking...'}}
+btn.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(t=>btn.addEventListener(t,e=>stop(e,'pointer:'+e.pointerId)));
+// Keyboard: hold Space or Enter on the button to talk, release to send.
+btn.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat)start(e)});
+btn.addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter')stop(e,'key:'+e.code)});
+btn.addEventListener('blur',()=>discard());
+$('tf').addEventListener('submit',e=>{e.preventDefault();const v=input.value.trim();if(!v||busy||capture)return;
+ const fd=new FormData();fd.append('text',v);input.value='';send(fd,generation)});
+</script>
+</body>
+</html>

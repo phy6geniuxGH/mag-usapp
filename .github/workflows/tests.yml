@@ -1,0 +1,41 @@
+# Runs the text-core test suite on every pull request into develop or main (N24).
+# Speech extras (CUDA, MLX, Pipecat) are not installed: tests run offline with TTS_BACKEND=none.
+name: tests
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.11"
+          - os: windows-latest
+            python: "3.13"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Lint (code, not tests)
+        run: python -m ruff check src evals synth
+      - name: Tests
+        run: python -m pytest -q -p no:cacheprovider

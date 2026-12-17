@@ -1,0 +1,31 @@
+[project]
+name = "mag-usapp"
+version = "1.0.0.0"
+description = "Mag-usapp: cascaded Taglish voicebot (VAD, STT, orchestrator, TTS) for a fictional Philippine e-wallet, with synthetic data and evals."
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+voice-cuda = ["pipecat-ai[silero,websocket]==1.18.0", "faster-whisper>=1.1", "edge-tts>=7.0", "soundfile"]
+voice-mac = ["pipecat-ai[silero,websocket]==1.18.0", "mlx-whisper", "edge-tts>=7.0", "soundfile"]
+synth = ["edge-tts>=7.0", "soundfile", "scipy"]
+web = ["fastapi", "uvicorn", "python-multipart"]
+dev = ["pytest>=8", "pytest-timeout>=2.3", "ruff", "httpx", "fastapi", "uvicorn", "python-multipart"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src"]  # "." so plain `pytest` can import evals/ and synth/
+testpaths = ["tests"]
+timeout = 60  # pytest-timeout: a hung test fails with a traceback instead of stalling the suite
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint.per-file-ignores]
+"src/voicebot/web/server.py" = ["B008"]  # FastAPI File()/Form() defaults are the idiom

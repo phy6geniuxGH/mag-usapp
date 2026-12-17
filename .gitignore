@@ -1,0 +1,42 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+data/synth/audio/
+data/real/
+*.wav
+*.mp3
+*.webm
+.pytest_cache/
+.ruff_cache/
+
+# local virtual environment (Windows)
+venv/
+
+# editable-install metadata
+*.egg-info/
+
+# local prompt files (contain local paths) and editor settings
+docs/prompts/
+.obsidian/
+
+# Eval outputs: numbers live in docs/EVAL_LOG.md (N22)
+data/**/*.report.json
+
+# Owner-only working docs, kept local
+docs/OWNER_CHECKLIST.md
+docs/INSTRUCTION.md
+docs/DECISIONS.md
+docs/DEMO_VIDEO_SCRIPT.md
+# Agent files, kept local
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.claude/
+agents/
+graphify-out/
+
+# Held-out evaluation sets and scoring-only scripts, kept private
+data/heldout_*.jsonl
+data/heldout_drafts/
+docs/RECORDING_SCRIPTS.md

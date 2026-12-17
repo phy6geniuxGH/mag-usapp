@@ -1,0 +1,128 @@
+{
+ "n": 600,
+ "multi_intent_exact_match": 0.915,
+ "query_count_accuracy": 0.957,
+ "exact_match_by_lang": {
+  "en": 1.0,
+  "mixed": 0.871,
+  "tl": 0.918
+ },
+ "per_intent": {
+  "block_card": {
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "check_balance": {
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "kb_question": {
+   "precision": 1.0,
+   "recall": 0.812
+  },
+  "report_scam": {
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "talk_to_agent": {
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "transfer_status": {
+   "precision": 0.794,
+   "recall": 1.0
+  }
+ },
+ "pii_leak_rate": 0.0,
+ "scam_precedence": 1.0,
+ "text_core_ms_p50": 0.3,
+ "text_core_ms_p95": 0.6,
+ "sample_failures": [
+  {
+   "text": "uhm can you check po my balance, saka magkano po ang fee ng InstaPay transfer",
+   "truth": [
+    "check_balance",
+    "kb_question"
+   ],
+   "pred": [
+    "check_balance",
+    "transfer_status"
+   ]
+  },
+  {
+   "text": "ma'am, kasi ako si Maria Ramos, yung transfer ko po ref four nine nine one seven one four one, hindi pa dumating, tapos magkano po ang fee ng InstaPay transfer",
+   "truth": [
+    "transfer_status",
+    "kb_question"
+   ],
+   "pred": [
+    "transfer_status"
+   ]
+  },
+  {
+   "text": "sir, so ako si Rommel Bautista, magkano po ang fee ng InstaPay transfer",
+   "truth": [
+    "kb_question"
+   ],
+   "pred": [
+    "transfer_status"
+   ]
+  },
+  {
+   "text": "hello po, ah magkano po ang fee ng InstaPay transfer, saka pa-connect po sa agent please",
+   "truth": [
+    "kb_question",
+    "talk_to_agent"
+   ],
+   "pred": [
+    "transfer_status",
+    "talk_to_agent"
+   ]
+  },
+  {
+   "text": "may unauthorized transfer po sa account ko at saka magkano po ang fee ng InstaPay transfer",
+   "truth": [
+    "report_scam",
+    "kb_question"
+   ],
+   "pred": [
+    "report_scam",
+    "transfer_status"
+   ]
+  },
+  {
+   "text": "good morning po, na-scam po ako, someone sent my money, tapos magkano po ang fee ng InstaPay transfer",
+   "truth": [
+    "report_scam",
+    "kb_question"
+   ],
+   "pred": [
+    "report_scam",
+    "transfer_status"
+   ]
+  },
+  {
+   "text": "good morning po, ah ako si Maria Mendoza, may nag-transfer ng pera ko, hindi ako yan tapos yung pinadala ko kahapon hindi pa dumating",
+   "truth": [
+    "report_scam",
+    "transfer_status"
+   ],
+   "pred": [
+    "transfer_status",
+    "report_scam",
+    "transfer_status"
+   ]
+  },
+  {
+   "text": "good morning po, ako si Mark Mendoza, may unauthorized transfer po sa account ko at saka magkano po ang fee ng InstaPay transfer",
+   "truth": [
+    "report_scam",
+    "kb_question"
+   ],
+   "pred": [
+    "report_scam",
+    "transfer_status"
+   ]
+  }
+ ]
+}

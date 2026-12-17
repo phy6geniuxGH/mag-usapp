@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Call state flow</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; margin: 0 auto; }
+    .eyebrow { font-family: 'Geist Mono', monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+      text-transform: uppercase; color: #4f5d75; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', serif; font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+      letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    .scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 1160px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Diagram 2 · State machine</p>
+    <h1>Call state flow</h1>
+    <div class="scroll">
+    <svg viewBox="0 0 1160 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="call-states-title call-states-desc">
+      <title id="call-states-title">Call state flow</title>
+      <desc id="call-states-desc">Call states for missing card digits, missing references and card-block confirmation; a scam signal in any state opens a fraud case first.</desc>
+      <defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/></pattern><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#4f5d75"/></marker><marker id="arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#bf4520"/></marker><marker id="arrow-link" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#2e5aa8"/></marker></defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+      <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+<rect x="120" y="72" width="792" height="432" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.22)" stroke-width="0.8" stroke-dasharray="4,3"/><rect x="132" y="64" width="76" height="16" rx="2" fill="#f5f5f5"/><text x="139" y="75.5" fill="#4f5d75" font-size="9.5" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.12em">ANY STATE</text>
+<path d="M 86,280 L 160,280" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 208,260 L 208,168 Q 208,160 216,160 L 448,160" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 256,260 L 256,112 Q 256,104 264,104 L 776,104 Q 784,104 784,112 L 784,128" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 232,340 L 232,416 Q 232,424 240,424 L 448,424" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 184,340 L 184,364 Q 184,372 176,372 L 144,372 Q 136,372 136,364 L 136,324 Q 136,316 144,316 L 160,316" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 592,160 L 736,160" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 488,192 L 488,272 Q 488,280 480,280 L 304,280" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 768,192 L 768,292 Q 768,300 760,300 L 304,300" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 504,392 L 504,328 Q 504,320 496,320 L 304,320" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 848,128 L 848,104 Q 848,96 856,96 L 896,96 Q 904,96 904,104 L 904,164 Q 904,172 896,172 L 880,172" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 912,296 L 976,296" fill="none" stroke="#bf4520" stroke-width="2" marker-end="url(#arrow-accent)"/>
+<path d="M 1052.0,336 L 1052,540 Q 1052,548 1044,548 L 208,548 Q 200,548 200,540 L 200,340" fill="none" stroke="#bf4520" stroke-width="2" marker-end="url(#arrow-accent)"/>
+<rect x="92" y="244" width="72" height="12" rx="2" fill="#f5f5f5"/><text x="128" y="253" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CALL STARTS</text>
+<rect x="292" y="140" width="88" height="12" rx="2" fill="#f5f5f5"/><text x="336" y="149" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NO CARD DIGITS</text>
+<rect x="560" y="84" width="66" height="12" rx="2" fill="#f5f5f5"/><text x="593" y="93" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OWNED CARD</text>
+<rect x="300" y="404" width="77" height="12" rx="2" fill="#f5f5f5"/><text x="339" y="413" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NO REFERENCE</text>
+<rect x="120" y="380" width="44" height="12" rx="2" fill="#f5f5f5"/><text x="142" y="389" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">ANSWER</text>
+<rect x="636" y="140" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="666" y="149" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DIGITS OK</text>
+<rect x="496" y="228" width="100" height="12" rx="2" fill="#f5f5f5"/><text x="546" y="237" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CANCEL · 2 FAILS</text>
+<rect x="776" y="236" width="111" height="12" rx="2" fill="#f5f5f5"/><text x="831" y="245" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">YES · NO · TIMEOUT</text>
+<rect x="512" y="352" width="94" height="12" rx="2" fill="#f5f5f5"/><text x="559" y="361" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STATUS · CANCEL</text>
+<rect x="818" y="76" width="83" height="12" rx="2" fill="#f5f5f5"/><text x="859" y="85" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SIDE QUESTION</text>
+<rect x="904" y="268" width="66" height="12" rx="2" fill="#f5f5f5"/><text x="937" y="277" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SCAM HEARD</text>
+<rect x="560" y="528" width="111" height="12" rx="2" fill="#f5f5f5"/><text x="615" y="537" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CASE · CLEAR TASKS</text>
+<rect x="160" y="260" width="144" height="80" rx="8" fill="#f5f5f5"/><rect x="160" y="260" width="144" height="80" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="232.0" y="300.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Ready</text><text x="232.0" y="315.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">listening</text>
+<rect x="448" y="128" width="144" height="64" rx="8" fill="#f5f5f5"/><rect x="448" y="128" width="144" height="64" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="520.0" y="160.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Ask Card</text><text x="520.0" y="175.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">need card digits</text>
+<rect x="736" y="128" width="144" height="64" rx="8" fill="#f5f5f5"/><rect x="736" y="128" width="144" height="64" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="808.0" y="160.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Confirm Block</text><text x="808.0" y="175.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">clean yes needed</text>
+<rect x="448" y="392" width="144" height="64" rx="8" fill="#f5f5f5"/><rect x="448" y="392" width="144" height="64" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="520.0" y="424.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Ask Reference</text><text x="520.0" y="439.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">need transfer ref</text>
+<rect x="976" y="256" width="152" height="80" rx="8" fill="#f5f5f5"/><rect x="976" y="256" width="152" height="80" rx="8" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/><text x="1052.0" y="296.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Fraud Path</text><text x="1052.0" y="311.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">case first</text>
+<circle cx="80" cy="280" r="6" fill="#2d3142"/>
+<text x="160" y="600" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="start">Yes blocks the card; no, unsure or timeout keeps it active. A side question is answered, then the confirmation is asked again.</text>
+<line x1="40" y1="616" x2="1120" y2="616" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/><text x="40" y="632" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text><rect x="40" y="648" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="60" y="656" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Call state</text><rect x="140.0" y="648" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/><text x="160.0" y="656" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Scam priority</text><line x1="255.60000000000002" y1="653" x2="279.6" y2="653" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/><text x="287.6" y="656" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Transition</text><line x1="367.6" y1="653" x2="391.6" y2="653" stroke="#bf4520" stroke-width="1.7" marker-end="url(#arrow-accent)"/><text x="399.6" y="656" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Scam override</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

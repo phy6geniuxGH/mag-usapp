@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test data and quality-check loop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142; padding: 3rem 2rem; }
+    .frame { max-width: 1080px; margin: 0 auto; }
+    .eyebrow { font-family: 'Geist Mono', monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+      text-transform: uppercase; color: #4f5d75; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', serif; font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+      letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    .scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 1040px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Diagram 4 · Data flow</p>
+    <h1>Test data and quality-check loop</h1>
+    <div class="scroll">
+    <svg viewBox="0 0 1040 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="data-plan-title data-plan-desc">
+      <title id="data-plan-title">Test data and quality-check loop</title>
+      <desc id="data-plan-desc">Synthetic data feeds development checks; consented recordings and held-out sets are used for scoring only and never for tuning.</desc>
+      <defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/></pattern><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#4f5d75"/></marker><marker id="arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#bf4520"/></marker><marker id="arrow-link" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#2e5aa8"/></marker></defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+      <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+<rect x="24" y="72" width="720" height="120" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/><rect x="36" y="64" width="173" height="16" rx="2" fill="#f5f5f5"/><text x="43" y="75.5" fill="#4f5d75" font-size="9.5" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.12em">SYNTHETIC · DEVELOPMENT</text>
+<rect x="200" y="232" width="184" height="216" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.22)" stroke-width="0.8" stroke-dasharray="4,3"/><rect x="212" y="224" width="173" height="16" rx="2" fill="#f5f5f5"/><text x="219" y="235.5" fill="#4f5d75" font-size="9.5" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.12em">HELD-OUT · GRADING ONLY</text>
+<rect x="768" y="72" width="184" height="416" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/><rect x="780" y="64" width="124" height="16" rx="2" fill="#f5f5f5"/><text x="787" y="75.5" fill="#4f5d75" font-size="9.5" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.12em">AUTOMATED CHECKS</text>
+<path d="M 192,132.0 L 216,132.0" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 368,132.0 L 392,132.0" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 544,132.0 L 568,132.0" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 720,132.0 L 784,132.0" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 468.0,160 L 468,256 Q 468,264 476,264 L 784,264" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 368,288 L 784,288" fill="none" stroke="#4f5d75" stroke-width="1.7" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 292.0,424 L 292,500 Q 292,508 300,508 L 992,508 Q 1000,508 1000,500 L 1000,136 Q 1000,128 992,128 L 936,128" fill="none" stroke="#4f5d75" stroke-width="1.7" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 860.0,304 L 860.0,400" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 936,144 L 960,144 Q 968,144 968,152 L 968,420 Q 968,428 960,428 L 936,428.0" fill="none" stroke="#4f5d75" stroke-width="1.7" marker-end="url(#arrow)"/>
+<rect x="540" y="300" width="72" height="12" rx="2" fill="#f5f5f5"/><text x="576" y="309" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NEVER TUNED</text>
+<rect x="600" y="488" width="72" height="12" rx="2" fill="#f5f5f5"/><text x="636" y="497" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NEVER TUNED</text>
+<rect x="40" y="104" width="152" height="56" rx="6" fill="#f5f5f5"/><rect x="40" y="104" width="152" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="116.0" y="132.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Banking Scenarios</text><text x="116.0" y="147.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">fake PH data</text>
+<rect x="216" y="104" width="152" height="56" rx="6" fill="#f5f5f5"/><rect x="216" y="104" width="152" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="292.0" y="132.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Taglish Paraphraser</text><text x="292.0" y="147.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">local AI</text>
+<rect x="392" y="104" width="152" height="56" rx="6" fill="#f5f5f5"/><rect x="392" y="104" width="152" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="468.0" y="132.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">3-Step Check</text><text x="468.0" y="147.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">privacy · labels · variety</text>
+<rect x="568" y="104" width="152" height="56" rx="6" fill="#f5f5f5"/><rect x="568" y="104" width="152" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="644.0" y="132.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Voice Simulator</text><text x="644.0" y="147.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">phone noise · 8 kHz</text>
+<rect x="784" y="104" width="152" height="56" rx="6" fill="#f5f5f5"/><rect x="784" y="104" width="152" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="860.0" y="132.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Speech Tests</text><text x="860.0" y="147.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">accuracy · speed</text>
+<rect x="784" y="248" width="152" height="56" rx="6" fill="#f5f5f5"/><rect x="784" y="248" width="152" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="860.0" y="276.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Text Tests</text><text x="860.0" y="291.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">privacy · multi-turn</text>
+<rect x="784" y="400" width="152" height="56" rx="6" fill="#f5f5f5"/><rect x="784" y="400" width="152" height="56" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/><text x="860.0" y="428.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Evaluation Log</text><text x="860.0" y="443.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">synthetic vs real</text>
+<rect x="216" y="256" width="152" height="56" rx="6" fill="#f5f5f5"/><rect x="216" y="256" width="152" height="56" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/><text x="292.0" y="284.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Held-Out Text</text><text x="292.0" y="299.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">text · multi-turn</text>
+<rect x="216" y="368" width="152" height="56" rx="6" fill="#f5f5f5"/><rect x="216" y="368" width="152" height="56" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/><text x="292.0" y="396.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Consented Voices</text><text x="292.0" y="411.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">recordings</text>
+<line x1="40" y1="540" x2="1000" y2="540" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/><text x="40" y="556" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text><rect x="40" y="572" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="60" y="580" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Step</text><rect x="108.8" y="572" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/><text x="128.8" y="580" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Held-out data</text><rect x="224.40000000000003" y="572" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/><text x="244.40000000000003" y="580" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Evaluation log</text><line x1="345.20000000000005" y1="577" x2="369.20000000000005" y2="577" stroke="#4f5d75" stroke-width="1.7" stroke-dasharray="4,3" marker-end="url(#arrow)"/><text x="377.20000000000005" y="580" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Scoring only, never tuning</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

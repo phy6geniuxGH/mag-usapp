@@ -1,0 +1,123 @@
+{
+ "n": 30,
+ "multi_intent_exact_match": 0.567,
+ "query_count_accuracy": 0.967,
+ "exact_match_by_lang": {
+  "en": 0.333,
+  "mixed": 0.75,
+  "tl": 0.647
+ },
+ "per_intent": {
+  "block_card": {
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "check_balance": {
+   "precision": 0.833,
+   "recall": 0.714
+  },
+  "goodbye": {
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "kb_question": {
+   "precision": 1.0,
+   "recall": 0.375
+  },
+  "none": {
+   "precision": 0.0,
+   "recall": 0.0
+  },
+  "report_scam": {
+   "precision": 1.0,
+   "recall": 0.5
+  },
+  "talk_to_agent": {
+   "precision": 1.0,
+   "recall": 0.5
+  },
+  "transfer_status": {
+   "precision": 0.5,
+   "recall": 0.5
+  }
+ },
+ "pii_leak_rate": 0.0,
+ "scam_precedence": 0.5,
+ "text_core_ms_p50": 0.2,
+ "text_core_ms_p95": 0.5,
+ "sample_failures": [
+  {
+   "text": "bakit wala pa yung pinasa kong pera sa kapatid ko",
+   "truth": [
+    "transfer_status"
+   ],
+   "pred": [
+    "none"
+   ]
+  },
+  {
+   "text": "may tumawag sakin humihingi ng OTP tapos biglang nabawasan pera ko",
+   "truth": [
+    "report_scam"
+   ],
+   "pred": [
+    "check_balance"
+   ]
+  },
+  {
+   "text": "what time is the cut-off for PESONet",
+   "truth": [
+    "kb_question"
+   ],
+   "pred": [
+    "none"
+   ]
+  },
+  {
+   "text": "I need to speak with someone from customer service",
+   "truth": [
+    "talk_to_agent"
+   ],
+   "pred": [
+    "none"
+   ]
+  },
+  {
+   "text": "how much do I still have in my account and can you block my debit card",
+   "truth": [
+    "check_balance",
+    "block_card"
+   ],
+   "pred": [
+    "block_card"
+   ]
+  },
+  {
+   "text": "ilang araw bago pumasok yung PESONet",
+   "truth": [
+    "kb_question"
+   ],
+   "pred": [
+    "transfer_status"
+   ]
+  },
+  {
+   "text": "ano po requirements para ma-verify yung account",
+   "truth": [
+    "kb_question"
+   ],
+   "pred": [
+    "none"
+   ]
+  },
+  {
+   "text": "may libre bang transfer sa kapwa PisoPay",
+   "truth": [
+    "kb_question"
+   ],
+   "pred": [
+    "transfer_status"
+   ]
+  }
+ ]
+}

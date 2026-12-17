@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mag-usapp voice call</title>
+<style>
+:root{--ink:#16181a;--mute:#5d6166;--bg:#f3f1ec;--panel:#fff;--line:#d9d5cd;--acc:#0b6b5f;--on-acc:#fff;--hot:#b3261e;--on-hot:#fff;
+ --ok:#1f7a3a;--on-ok:#fff;--warn:#8a6a00;--me:#e6f1ee;--badge:#3d2f63;--on-badge:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#eceae6;--mute:#a6a39d;--bg:#151514;--panel:#201f1d;--line:#38362f;
+ --acc:#2a9d8c;--on-acc:#06201c;--hot:#e0675f;--on-hot:#2a0806;--ok:#58b06e;--on-ok:#0b1f10;--warn:#e0b84a;--me:#1c2a27;--badge:#c7b8f0;--on-badge:#1d1433}}
+:root[data-theme="dark"]{--ink:#eceae6;--mute:#a6a39d;--bg:#151514;--panel:#201f1d;--line:#38362f;--acc:#2a9d8c;--on-acc:#06201c;--hot:#e0675f;
+ --on-hot:#2a0806;--ok:#58b06e;--on-ok:#0b1f10;--warn:#e0b84a;--me:#1c2a27;--badge:#c7b8f0;--on-badge:#1d1433}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:28px 16px 64px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+h1{font-size:26px;margin:0}
+.sub{color:var(--mute);margin:4px 0 18px}
+.note{font-size:13px;color:var(--mute);border:1px solid var(--line);background:var(--panel);padding:8px 12px;border-radius:8px}
+.pill{display:inline-block;font:600 12px/1.6 system-ui;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--panel)}
+.pill.lang{color:var(--acc);border-color:var(--acc)}
+.pill.hot{background:var(--hot);border-color:var(--hot);color:var(--on-hot)}
+button,a{border-radius:10px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#call{display:block;width:100%;min-height:88px;margin:20px 0 10px;border:0;border-radius:14px;font:600 20px system-ui;color:var(--on-acc);background:var(--acc);cursor:pointer}
+#call.on{background:var(--hot);color:var(--on-hot)}
+#call:disabled{opacity:.6;cursor:wait}
+#state{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:52px;padding:10px 14px;margin:0 0 12px;border:1px solid var(--line);
+ border-radius:12px;background:var(--panel);font:600 18px system-ui}
+#state.listen{border-color:var(--ok)}#state.speak{border-color:var(--acc)}#state.think{border-color:var(--warn)}#state.cut{border-color:var(--hot)}
+#dot{width:14px;height:14px;border-radius:50%;background:var(--line);flex:none}
+#dot.listen{background:var(--ok)}#dot.speak{background:var(--acc);animation:p 1s infinite}#dot.think{background:var(--warn)}#dot.cut{background:var(--hot)}
+@keyframes p{50%{opacity:.35}}
+#st{flex:1 1 auto}
+#meter{display:flex;align-items:flex-end;gap:3px;height:22px}
+#meter i{display:block;width:6px;border-radius:2px;background:var(--line);transition:background .08s}
+#meter i:nth-child(1){height:6px}#meter i:nth-child(2){height:10px}#meter i:nth-child(3){height:14px}#meter i:nth-child(4){height:18px}#meter i:nth-child(5){height:22px}
+#meter i.on{background:var(--ok)}
+#ptt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 10px;font-size:15px}
+#talk{flex:1 1 220px;min-height:56px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 16px system-ui;cursor:pointer;touch-action:none;user-select:none}
+#talk.held{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}#talk:disabled{opacity:.5;cursor:default}
+.alert{border:1px solid var(--hot);border-left-width:6px;background:var(--panel);border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.alert p{margin:0 0 8px}
+.alert button{min-height:44px;padding:8px 16px;border:0;background:var(--acc);color:var(--on-acc);font:600 15px system-ui;cursor:pointer;margin-right:12px}
+#log{margin-top:8px;display:flex;flex-direction:column;gap:10px}
+.empty{color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:14px;text-align:center}
+.msg{max-width:88%;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--panel)}
+.msg.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;border-bottom-left-radius:4px}
+.who{display:flex;align-items:center;gap:8px;font:600 13px system-ui;color:var(--mute);margin-bottom:2px}
+.text{margin:0;overflow-wrap:anywhere}
+.badge{display:inline-block;font:600 12px/1.5 ui-monospace,monospace;padding:0 6px;border-radius:6px;background:var(--badge);color:var(--on-badge)}
+.t{font:12px ui-monospace,monospace;color:var(--mute);margin-top:4px}
+.tips{margin-top:18px;font-size:14px;color:var(--mute)}
+a{color:var(--acc)}
+@media (max-width:640px){#call{min-height:64px;font-size:18px}#ptt{margin-top:18px}.msg{max-width:96%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Mag-usapp</h1><span class="pill">CurieMeowPay: fictional demo e-wallet</span></header>
+<p class="sub">Talk to the CurieMeowPay voice assistant in Tagalog, English or Taglish. You can interrupt it at any time.</p>
+<p class="note">Test data only. Do not say real card numbers, PINs or personal details. What you say is redacted before the assistant sees it, and audio is not stored.</p>
+<button id="call" type="button">Start call</button>
+<div id="state" role="status" aria-live="polite"><span id="dot" aria-hidden="true"></span><span id="st">Ready</span>
+<span id="flash" class="pill hot" hidden>Interrupted</span>
+<span id="meter" aria-hidden="true" title="Microphone level"><i></i><i></i><i></i><i></i><i></i></span></div>
+<div id="alert" class="alert" role="alert" hidden><p id="alertText"></p>
+<button id="retry" type="button">Reconnect</button><a href="ptt">Use push-to-talk or type instead</a></div>
+<div id="ptt"><label><input type="checkbox" id="pttOn"> Push-to-talk (for noisy places)</label>
+<button id="talk" type="button" disabled>Hold to talk (or hold Space)</button></div>
+<div id="log" aria-live="polite"><p id="empty" class="empty">Press Start call and wait for the greeting. Then speak in Tagalog, English or Taglish.</p></div>
+<p class="tips">Try: "Magkano ang balance ko?", "Paki-block yung card ko ending 1111", "Nasaan na yung transfer ko, ref 88123456?", "May tumawag at hiningi yung OTP ko". Headphones help in noisy places. <a href="ptt">Push-to-talk version</a></p>
+</main>
+<script>
+const CAPTURE = `
+class Cap extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.acc=0;this.n=0;this.buf=[];this.pos=0}
+process(inp){const ch=inp[0]&&inp[0][0];if(!ch)return true;
+ for(let i=0;i<ch.length;i++){this.acc+=ch[i];this.n++;this.pos+=1;if(this.pos>=this.r){this.pos-=this.r;const v=this.acc/this.n;this.acc=0;this.n=0;
+  this.buf.push(Math.max(-1,Math.min(1,v))*32767|0);if(this.buf.length>=320){this.port.postMessage(Int16Array.from(this.buf).buffer,[]);this.buf=[]}}}
+ return true}}
+registerProcessor('cap',Cap);`;
+let ws=null,ctx=null,stream=null,node=null,meter=null,raf=0,nextT=0,sources=[],held=false,flashT=0;
+const $=id=>document.getElementById(id);
+const btn=$('call'),dot=$('dot'),st=$('st'),log=$('log'),pttOn=$('pttOn'),talk=$('talk'),box=$('state');
+const alertBox=$('alert'),alertText=$('alertText'),retry=$('retry'),flash=$('flash'),meterEl=$('meter');
+const bars=()=>Array.from(meterEl.children||[]);
+const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+// Push-to-talk (D13): the mic reaches the bot only while Talk is held. Letting go sends 0.8 s of silence at
+// once, so the VAD closes the turn now (forced end of turn) instead of waiting for quiet in a noisy room.
+const SILENCE=new ArrayBuffer(640);  // 20 ms of 16 kHz 16-bit silence
+function send(buf){if(ws&&ws.readyState===1)ws.send(buf)}
+function hold(on){if(!ws||!pttOn.checked||on===held)return;held=on;talk.classList.toggle('held',on);
+ if(!on)for(let i=0;i<40;i++)send(SILENCE)}
+talk.addEventListener('pointerdown',e=>{e.preventDefault();hold(true)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>talk.addEventListener(t,()=>hold(false)));
+// Space holds to talk, except while focus is on another control (the checkbox, a link, the call button).
+function isTyping(t){return !!(t&&t.closest&&t!==talk&&t.closest('input,textarea,select,button,a,[contenteditable]'))}
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&ws&&pttOn.checked&&!isTyping(e.target)){e.preventDefault();hold(true)}});
+addEventListener('keyup',e=>{if(e.code==='Space'&&held){e.preventDefault();hold(false)}});
+// A missed key-up (focus moved away, tab hidden) must not leave the mic open.
+addEventListener('blur',()=>hold(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)hold(false)});
+pttOn.addEventListener('change',()=>{talk.disabled=!(ws&&pttOn.checked);if(!pttOn.checked)held=false;talk.classList.remove('held')});
+// Call state: Ready, Connecting, Listening, Thinking, Speaking, Interrupted.
+function state(cls,text){dot.className=cls;box.className=cls;st.textContent=text}
+const LISTEN='Listening',THINK='Thinking',SPEAK='Speaking (you can interrupt)';
+function interrupted(){flash.hidden=false;clearTimeout(flashT);flashT=setTimeout(()=>{flash.hidden=true},1500);state('cut','Interrupted, listening')}
+function alertShow(text,canRetry){alertText.textContent=text;retry.hidden=!canRetry;alertBox.hidden=false}
+function alertHide(){alertBox.hidden=true}
+// Microphone level: a passive analyser beside the capture path, so it adds nothing to the call's latency.
+function level(){if(!meter)return;const d=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(d);let s=0;
+ for(const v of d)s+=v*v;const lv=Math.min(1,Math.sqrt(s/d.length)*8),live=!(pttOn.checked&&!held);
+ bars().forEach((b,i)=>b.classList.toggle('on',live&&lv>(i+1)/6));raf=requestAnimationFrame(level)}
+function play(buf){const c=ctx;if(!c)return;const pcm=new Int16Array(buf),f=new Float32Array(pcm.length);for(let i=0;i<pcm.length;i++)f[i]=pcm[i]/32768;
+ const b=c.createBuffer(1,f.length,24000);b.copyToChannel(f,0);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);
+ const t=Math.max(c.currentTime+0.03,nextT);s.start(t);nextT=t+b.duration;sources.push(s);
+ s.onended=()=>{if(ctx!==c)return;sources=sources.filter(x=>x!==s);if(!sources.length&&ws)state('listen',LISTEN)};state('speak',SPEAK)}
+function clear(){sources.forEach(s=>{try{s.stop()}catch(e){}});sources=[];nextT=0}
+// Transcript: oldest first, built from text nodes only. Redacted values show as privacy badges.
+const TOKEN=/(\[[A-Z]+(?:_\d+)?\])/;
+const STAGE={stt_ms:'speech to text',core_ms:'reply',tts_ms:'voice'};
+function bubble(who,cls,text,lang,timings){const empty=$('empty');if(empty)empty.remove();
+ const el=document.createElement('div');el.className='msg '+cls;
+ const head=document.createElement('div');head.className='who';head.append(document.createTextNode(who));
+ if(lang){const p=document.createElement('span');p.className='pill lang';p.textContent=lang==='tl'?'TL':'EN';
+  p.title=lang==='tl'?'Reply in Tagalog':'Reply in English';head.append(p)}
+ const body=document.createElement('p');body.className='text';
+ for(const part of String(text||'').split(TOKEN)){if(!part)continue;
+  if(TOKEN.test(part)){const b=document.createElement('span');b.className='badge';b.textContent=part;b.title='Redacted before the assistant saw it';body.append(b)}
+  else body.append(document.createTextNode(part))}
+ el.append(head,body);
+ const tm=Object.entries(timings||{}).filter(([k,v])=>v!=null&&STAGE[k]).map(([k,v])=>STAGE[k]+' '+Math.round(v)+' ms');
+ if(tm.length){const t=document.createElement('div');t.className='t';t.textContent=tm.join(', ');el.append(t)}
+ log.append(el);el.scrollIntoView({block:'nearest',behavior:reduced.matches?'auto':'smooth'})}
+function show(m){bubble('You (redacted)','me',m.user_redacted);bubble('CurieMeowPay assistant','bot',m.reply,m.lang,m.timings)}
+const MIC={NotAllowedError:'Microphone access is blocked. Allow the microphone in your browser address bar, then press Start call again.',
+ SecurityError:'Microphone access is blocked on this page. Allow the microphone in your browser settings, then try again.',
+ NotFoundError:'No microphone was found. Connect one, or use push-to-talk or type instead.',
+ NotReadableError:'Another app is using the microphone. Close it, then press Start call again.'};
+const ENDED={'busy':'The line is busy. Try again in a minute.','rate limit':'Call limit reached. Try again later.',
+ 'idle timeout':'Call ended after inactivity.','session timeout':'Call reached its time limit.'};
+// Each call owns its audio graph and socket. Every callback checks that its call is still the current one, so a
+// late worklet buffer, message or close from an ended call can never reach a newer call or its transcript.
+let starting=false;
+async function start(){if(starting||ws)return;starting=true;alertHide();btn.disabled=true;state('think','Connecting...');
+ try{await open()}finally{starting=false}}
+async function open(){
+ const c=new AudioContext();ctx=c;c.resume();  // created inside the click, so the browser lets it play
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
+ catch(e){c.close();if(ctx===c)ctx=null;btn.disabled=false;state('','Ready');alertShow(MIC[e.name]||'Could not start the microphone. Try again, or use push-to-talk or type instead.',false);return}
+ stream=st;
+ try{await c.audioWorklet.addModule(URL.createObjectURL(new Blob([CAPTURE],{type:'text/javascript'})))}
+ catch(e){stop('Ready');alertShow('This browser could not start the call audio. Try a current Chrome, Edge, Firefox or Safari, or use push-to-talk.',false);return}
+ const src=c.createMediaStreamSource(st),n=new AudioWorkletNode(c,'cap');node=n;src.connect(n);
+ meter=c.createAnalyser();meter.fftSize=512;src.connect(meter);raf=requestAnimationFrame(level);
+ const sock=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/[^/]*$/,'')+'ws');
+ ws=sock;sock.binaryType='arraybuffer';let opened=false;
+ const mine=()=>ws===sock;
+ n.port.onmessage=e=>{if(mine()&&sock.readyState===1)sock.send(pttOn.checked&&!held?new ArrayBuffer(e.data.byteLength):e.data)};
+ sock.onopen=()=>{if(!mine())return;opened=true;btn.disabled=false;btn.textContent='End call';btn.classList.add('on');talk.disabled=!pttOn.checked;state('listen',LISTEN)};
+ sock.onmessage=e=>{if(!mine())return;if(typeof e.data!=='string'){play(e.data);return}const m=JSON.parse(e.data);
+  if(m.type==='clear'){clear();state('listen',LISTEN)}
+  else if(m.type==='state'&&m.state==='interrupted'){clear();interrupted()}
+  else if(m.type==='greeting'){bubble('CurieMeowPay assistant','bot',m.reply,m.lang)}
+  else if(m.type==='turn'){show(m);state('think',THINK)}};
+ sock.onclose=e=>{if(!mine())return;  // an End call press already cleaned up
+  if(ENDED[e.reason]){stop(ENDED[e.reason]);return}
+  stop('Call ended');
+  if(!opened)alertShow('Could not reach the assistant. Check your connection, then reconnect.',true);
+  else if(!e.wasClean||e.code===1006||e.code===1011)alertShow('Connection lost. Check your connection, then reconnect.',true)}}
+function stop(msg){if(ws){const w=ws;ws=null;w.onopen=w.onmessage=w.onclose=null;try{w.close()}catch(e){}}clear();
+ cancelAnimationFrame(raf);meter=null;clearTimeout(flashT);bars().forEach(b=>b.classList.remove('on'));flash.hidden=true;
+ if(node){node.port.onmessage=null;node.disconnect()}if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close();node=stream=ctx=null;
+ held=false;talk.disabled=true;talk.classList.remove('held');
+ btn.disabled=false;btn.textContent='Start call';btn.classList.remove('on');state('',msg||'Call ended')}btn.addEventListener('click',()=>ws?stop():start());
+retry.addEventListener('click',()=>{if(!ws&&!starting)start()});
+</script>
+</body>
+</html>
