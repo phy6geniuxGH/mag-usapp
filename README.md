@@ -2,6 +2,15 @@
 
 **Mag-usapp** (from the Tagalog *mag-usap*, "to talk", plus a "p" for app) is a cascaded voice assistant for **CurieMeowPay**, a fictional Philippine e-wallet. Callers speak Tagalog, English or Taglish. The bot checks balances, blocks cards, tracks transfers, answers fee and limit questions from a knowledge base, and routes scam reports to a fraud path first. It runs on your own hardware: an NVIDIA CUDA machine or an Apple Silicon Mac.
 
+## Try it
+
+- **Live voice call:** [https://mag-usapp.stream](https://mag-usapp.stream). Use Chrome or Edge on a computer, allow the microphone, click **Start call**, and talk. Headphones help.
+- **Push-to-talk page** (fallback, turn by turn, or type instead): [https://mag-usapp.stream/ptt](https://mag-usapp.stream/ptt).
+- **Five-minute guide:** [docs/TRY_IT.md](docs/TRY_IT.md) has eight calls to try and what each should do. The full 56-scenario test script is [docs/UAT_SCRIPT.md](docs/UAT_SCRIPT.md).
+- **Proposal:** [docs/PROPOSAL.md](docs/PROPOSAL.md) ([PDF](docs/Mag-usapp_Proposal.pdf)), with the full version in [docs/PROPOSAL_FULL.md](docs/PROPOSAL_FULL.md) ([PDF](docs/Mag-usapp_Proposal_Full.pdf)).
+
+The demo runs on two home machines through a Cloudflare Tunnel: an RTX 4060 desktop runs speech, the web server and the text core, and a MacBook runs the local language model, with the desktop's own model as the backup. All data is fictional; please don't say real personal details.
+
 ```
 mic -> VAD / turn detection -> STT (Whisper) -> normalize -> PII redaction -> multi-query split
     -> orchestrator (scam precedence, tools, knowledge base, confirmations) -> voice response policy -> TTS -> speaker
@@ -13,23 +22,21 @@ STT is speech-to-text. TTS is text-to-speech. VAD is voice activity detection. P
 
 The current release is **v1.0.0.0** (2026-12-18). [CHANGELOG.md](CHANGELOG.md) lists what each version changed and how it was measured. Development happens in a private repository, because it holds the held-out evaluation sets used only for scoring. This public repository receives one tested snapshot per release.
 
-## Components (status as of v0.0.1.3; later work is in the changelog)
+## What works in v1.0.0.0
 
 | Part | Status | Where |
 |---|---|---|
-| Text core: normalization, PII vault, multi-query split, orchestrator, voice response policy | done, unit-tested | `src/voicebot/` |
-| Fraud first: the whole turn is checked for a fraud incident before any pending action or tool (PRI0 #2) | done | `nlu.fraud_signal`, `orchestrator.turn` |
-| PII coverage: +63 and landline numbers, spoken emails, names, comma-paused digits; OTP, PIN and passwords discarded; pending actions hold vault handles (PRI0 #4) | done | `normalize.py`, `pii.py` |
-| Test harness: strict xfails as the merge gate, multi-turn scenarios, no network in tests, CI on every PR (Ubuntu 3.11, Windows 3.13) | done | `tests/`, `.github/workflows/tests.yml` |
-| Knowledge base with hybrid retrieval (BM25 + dense, RRF) and versioned docs | done | `src/voicebot/kb.py`, `data/kb/` |
-| Mock bank tools with ownership checks and confirmations | done | `src/voicebot/tools.py` |
-| Synthetic Taglish text generator with labels and fake PH PII | done | `synth/text_gen.py` |
-| Text eval (intents, query count, PII leak, scam precedence) | done | `evals/run_text_eval.py` |
-| STT backends (faster-whisper on CUDA, mlx-whisper on Mac), TTS (Edge Filipino voices, local MMS fallback) | CUDA path measured on the RTX 4060 (large-v3-turbo, 0.28 s warm for a 4.4 s clip); Mac path not yet run | `src/voicebot/speech/` |
-| Synthetic voice generator (voices, rates, noise, 8 kHz phone channel) and STT eval (WER, CER, entity accuracy per bucket) | written, run on your hardware | `synth/voice_gen.py`, `evals/run_stt_eval.py` |
-| Real-time voice call in the browser (Pipecat 1.18.0 over a WebSocket: Silero VAD, STT, text core, Edge TTS, barge-in, push-to-talk mode as a forced end of turn) | works on the RTX 4060 (synthetic caller: STT 0.5 to 0.7 s per turn, core under 4 ms, barge-in flushes the reply; one shared STT model, 3.9 GB of 8 GB VRAM in use) | `src/voicebot/live/`, page at `/` |
-| Push-to-talk web demo (fallback) | spoken replies with asynchronous synthesis and a bounded recording deadline | `src/voicebot/web/`, page at `/ptt` |
-| Web limits (PRI0 #7) | per-address request and call limits, live idle timeout, in-memory upload cap, expiring push-to-talk sessions | `src/voicebot/web/` |
+| Real-time voice call in the browser (Pipecat over a WebSocket: Silero VAD, Whisper STT, text core, TTS) | Barge-in median reaction `159 ms`, with `0` false stops on steady noise (synthetic caller, local socket, measured). A number read in groups is answered as one turn. Push-to-talk inside the call. | `src/voicebot/live/`, page at `/` |
+| Call screen | Call-state banner, microphone level meter, transcript with privacy badges and language tags, clear errors and reconnect | `src/voicebot/web/live.html` |
+| Push-to-talk page (fallback) | Spoken replies, a typed-turn option, race-safe recording | `src/voicebot/web/`, page at `/ptt` |
+| Text core: normalization, PII vault, multi-query split, orchestrator, voice response policy | Two requests in one sentence are handled in order; confirmations need a clean yes and expire; replies are capped for the ear | `src/voicebot/` |
+| Fraud first | The whole turn is checked for a scam or fraud incident before any pending action or tool | `nlu.fraud_signal`, `orchestrator.turn` |
+| Privacy | Card, phone, account, email and name redaction before any model, log or TTS; OTP, PIN, MPIN and passwords discarded, with a spoken warning; the bot never asks for them. `3` of `209` spans leaked on a scoring-only synthetic set (measured). | `normalize.py`, `pii.py`, outbound guard in `orchestrator.py` and `llm.py` |
+| Knowledge base | English and Tagalog guides (fees, limits, transfers, cards, security) with hybrid retrieval (BM25 plus dense, RRF). Topics it does not cover get an honest offer of a live agent. | `src/voicebot/kb.py`, `data/kb/` |
+| Mock bank tools | Balances, card blocks, transfer lookups and cases, with ownership checks | `src/voicebot/tools.py` |
+| Model gateway | Several local Ollama machines with failover or round robin, a hard per-call deadline and health checks | `src/voicebot/llm.py`, `docs/LLM_GATEWAY.md` |
+| Web security | Per-address limits, call caps, idle timeout, bounded uploads, expiring sessions, security headers with a per-response nonce CSP | `src/voicebot/web/` |
+| Tests and evals | 1133 tests with CI on Ubuntu and Windows; UAT script 45/45 automatic scenarios; dialog eval 20/20 calls | `tests/`, `evals/` |
 
 ## Quick start
 
@@ -98,7 +105,19 @@ A push-to-talk deadline returns HTTP 504. Native recognition has one worker slot
 
 Ollama calls use `VOICEBOT_LLM_TIMEOUT` (default 8 seconds). After a failed call the app uses deterministic fallback for `VOICEBOT_LLM_RETRY_SECS` (default 30 seconds). One request probes Ollama when the cooldown ends. Model thinking is off by default (`VOICEBOT_LLM_THINK=1` turns it on; it adds about 4 seconds per answer), and Ollama keeps the model loaded for `VOICEBOT_LLM_KEEP_ALIVE` (default `30m`) because a cold load takes longer than the timeout.
 
-## Results so far
+## Results
+
+All numbers are measured; `docs/EVAL_LOG.md` has the setup and caveats. Speech numbers use synthetic voices until the real-voice set is scored.
+
+| Eval | Data | Result |
+|---|---|---|
+| UAT script (rules only, every turn safety-checked) | 45 automatic scenarios | 45 pass, 0 known gaps |
+| Scripted dialog eval | 20 multi-turn calls, 45 turns | tasks 20/20, turn actions 45/45, mid-call fraud overrides 5/5 |
+| Privacy (redaction before any model, log or TTS) | 200 synthetic rows held out from tuning, 209 PII spans | 3 spans leaked (1.4%), 0 of 30 clean rows falsely redacted |
+| Speech-to-text (`large-v3-turbo`, RTX 4060) | 360 synthetic clips (clean, noisy, phone) | word error rate 0.113, ID-digit accuracy 0.864 (Tagalog 0.792) |
+| Barge-in | synthetic caller, local socket | median reaction 159 ms, 0 false stops on steady noise |
+
+Early text-core results, kept because they shaped the later work:
 
 | Eval | Data | Exact intent match | PII leak rate | Scam precedence |
 |---|---|---|---|---|
