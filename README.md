@@ -9,7 +9,11 @@ mic -> VAD / turn detection -> STT (Whisper) -> normalize -> PII redaction -> mu
 
 STT is speech-to-text. TTS is text-to-speech. VAD is voice activity detection. PII is personally identifiable information.
 
-## What works today (Dec 16, v0.0.1.3)
+## Releases and development
+
+The current release is **v1.0.0.0** (2026-12-18). [CHANGELOG.md](CHANGELOG.md) lists what each version changed and how it was measured. Development happens in a private repository, because it holds the held-out evaluation sets used only for scoring. This public repository receives one tested snapshot per release.
+
+## Components (status as of v0.0.1.3; later work is in the changelog)
 
 | Part | Status | Where |
 |---|---|---|
@@ -103,7 +107,7 @@ Ollama calls use `VOICEBOT_LLM_TIMEOUT` (default 8 seconds). After a failed call
 | Text core v1 | 30 handwritten, never used for tuning | 0.567 | 0.0 | 0.5 |
 | Fraud first (PRI0 #2) | same 30 handwritten | 0.567 | 0.0 (not meaningful: no PII labels) | 1.0 (see the caveat in `docs/EVAL_LOG.md`) |
 
-The gap between 0.992 and 0.567 is the main finding so far. The rules fit the templates that generated the data. Next steps are in `docs/EVAL_LOG.md`.
+The gap between 0.992 and 0.567 was the main early finding: the rules fit the templates that generated the data. Later results (speech, dialog, privacy, UAT) are in [CHANGELOG.md](CHANGELOG.md) and `docs/EVAL_LOG.md`.
 
 ## Repo map
 
@@ -111,7 +115,7 @@ The gap between 0.992 and 0.567 is the main finding so far. The rules fit the te
 - `data/kb/`: knowledge base documents (versioned front matter)
 - `synth/`: synthetic text and voice generators
 - `evals/`: WER and eval runners
-- `docs/`: architecture, plan, decisions, eval log, learning path
+- `docs/`: architecture, plan, PRD, proposals, eval log, UAT script, datasets, model gateway, learning path, diagrams
 
 ## Privacy
 
