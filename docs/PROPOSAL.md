@@ -1,6 +1,6 @@
-# Mag-usapp: Taglish Voice Assistant for Digital Banking
+# Mag-usa₱₱: Taglish Voice Assistant for Digital Banking
 
-> **Status:** Executive Proposal v0.5 (2026-12-18, Manila time; app v1.0.0.0). Every number is labelled **measured**, **target**, or **assumed**. Fictional e-wallet: **CurieMeowPay** (`0` real personal records, measured). Live demo: [https://mag-usapp.stream](https://mag-usapp.stream). Full details: [docs/PROPOSAL_FULL.md](PROPOSAL_FULL.md).
+> **Notes:** Executive Proposal v0.5 (2026-12-18, Manila time; app v1.0.0.0). Every number is labelled **measured**, **target**, or **assumed**. Fictional e-wallet: **CurieMeowPay** (`0` real personal records, measured). Live demo: [https://mag-usapp.stream](https://mag-usapp.stream). Full details: [docs/PROPOSAL_FULL.md](PROPOSAL_FULL.md).
 
 ---
 
@@ -12,7 +12,7 @@ Philippine e-wallet callers naturally speak Taglish (mixed Tagalog and English).
 
 ## 2. What I Built
 
-**Mag-usapp** (*mag-usap*, "to talk", plus "p" for app) is a working Taglish voice assistant for **CurieMeowPay**. Callers open **[https://mag-usapp.stream](https://mag-usapp.stream)** for a **real-time voice call** (Pipecat streaming) where they can interrupt mid-sentence (*barge-in*). A push-to-talk button stays available for noisy rooms, with a spoken push-to-talk page as backup. The live demo runs with the local Southeast Asian AI model **on** for grounded policy answers.
+**Mag-usa₱₱** (*mag-usap*, "to talk", plus a "p" for app, with the double "p" written as Philippine peso signs) is a working Taglish voice assistant for **CurieMeowPay**. Callers open **[https://mag-usapp.stream](https://mag-usapp.stream)** for a **real-time voice call** (Pipecat streaming) where they can interrupt mid-sentence (*barge-in*). A push-to-talk button stays available for noisy rooms, with a spoken push-to-talk page as backup. The live demo runs with the local Southeast Asian AI model **on** for grounded policy answers.
 
 I use a **step-by-step pipeline** (*cascaded*) instead of an all-in-one audio AI, so each step leaves a written record:
 - **Strict account code:** Balances, card ownership, card blocks, and transfer lookups run in deterministic code, never AI prompts.
@@ -23,25 +23,25 @@ I use a **step-by-step pipeline** (*cascaded*) instead of an all-in-one audio AI
 - **A call screen people can follow:** The live page shows the call state (listening, thinking, speaking, interrupted), a microphone level meter, and a transcript where masked values appear as privacy badges (`[CARD_1]`) with a TL or EN tag on each reply. Every page is served with strict browser security headers.
 - **A repeatable acceptance test:** A user acceptance test (UAT) script of `56` scenarios, `45` of them checked automatically on every change (measured on v1.0.0.0: all `45` pass after the `5` product gaps it found were fixed, `0` failures).
 
-### Diagram 8: System Map (Components, Connections and Data)
+### Diagram 1: System Map (Components, Connections and Data)
 
 ![System map: callers reach the desktop through a tunnel; speech is transcribed and masked before the orchestrator, which uses the mock bank, the knowledge base and a model gateway over two local model hosts; synthetic and held-out data sit outside the call path](diagrams/system-map.png)
 
 *Caption: Every component, connection and data set in the Dec 18 demo, with test data kept outside the call path.*
 
-### Diagram 1: System Architecture and Privacy Boundary
+### Diagram 2: System Architecture and Privacy Boundary
 
 ![System architecture and privacy boundary: audio is transcribed and masked in a private zone; only placeholders reach routing, the local model, the voice guard and logs](diagrams/architecture.png)
 
 *Caption: Caller audio is transcribed and stripped of personal data inside a private zone before planning a reply.*
 
-### Diagram 2: Call State Flow (Multi-Question, Confirmation, and Scam Priority)
+### Diagram 3: Call State Flow (Multi-Question, Confirmation, and Scam Priority)
 
 ![Call state flow: missing card digits, missing reference and card-block confirmation, with scam priority from any state](diagrams/call-states.png)
 
 *Caption: Shows how the assistant handles missing details, card confirmations, and immediate scam priority.*
 
-### Diagram 3: Privacy Vault Flow
+### Diagram 4: Privacy Vault Flow
 
 ![Privacy vault flow: raw values stay in the session vault; the coordinator, model and logs see only placeholders](diagrams/privacy-flow.png)
 
@@ -91,13 +91,13 @@ Open gaps from this scorecard: barge-in is about `2x` slower than target, Tagalo
 
 **Speed note:** Demo voice synthesis took `~2.0 s` after the turn event (vs `0.65 s` earlier), making network/WARP voice variance the main account-turn bottleneck (not yet isolated). Speech plus AI fit on one `8 GB` GPU (`7,168 to 7,196 MiB` of `8,188 MiB` device-wide, measured).
 
-### Diagram 4: Test Data and Quality-Check Loop
+### Diagram 5: Test Data and Quality-Check Loop
 
 ![Test data and quality-check loop: synthetic data drives development checks; held-out data is for scoring only](diagrams/data-plan.png)
 
 *Caption: Verified synthetic data drives development checks while human recordings stay quarantined for honest scoring.*
 
-### Diagram 5: Response Speed Comparison (Backup Page vs Real-Time Voice Call)
+### Diagram 6: Response Speed Comparison (Backup Page vs Real-Time Voice Call)
 
 ![Response speed: the push-to-talk page waits for each step; the live call streams and allows barge-in](diagrams/speed-paths.png)
 
@@ -121,7 +121,7 @@ Open gaps from this scorecard: barge-in is about `2x` slower than target, Tagalo
 3. **Read-Only App Beta:** Self-service balance, transfer, and policy replies inside the signed-in app, escalating after `2` unclear turns (target).
 4. **Full Transactions and Hotline:** Confirmed card blocks, emergency phone freeze intake, trained Taglish privacy detection, and warm fraud transfer.
 
-### Diagram 6: Demo Setup vs Regulated Bank Setup (Vendor-Neutral)
+### Diagram 8: Demo Setup vs Regulated Bank Setup (Vendor-Neutral)
 
 ![Demo setup on one GPU desktop behind a tunnel versus a vendor-neutral regulated bank production setup](diagrams/demo-vs-production.png)
 
@@ -142,9 +142,7 @@ Open gaps from this scorecard: barge-in is about `2x` slower than target, Tagalo
 
 ## 7. What I Ask For
 
-1. **Try the Dec 18 demo:** Test a live Taglish voice call at **[https://mag-usapp.stream](https://mag-usapp.stream)** and review the `3 to 5 minute` (target) video at `[TBD: video link]` (code: `[TBD: repo link]`).
-2. **Confirm five choices:** Target channel (app, hotline, or both), current speech baseline, resolution definition, audio retention rules, and analytics format.
-3. **Approve Phase 1 (Shadow Listening):** Run a shadow test on consented calls, unheard by callers, to measure real-world accuracy before launch.
+1. **Try the Dec 18 demo:** Test a live Taglish voice call at **[https://mag-usapp.stream](https://mag-usapp.stream)** (push-to-talk page: [https://mag-usapp.stream/ptt](https://mag-usapp.stream/ptt)). Code: [https://github.com/phy6geniuxGH/mag-usapp](https://github.com/phy6geniuxGH/mag-usapp).
 
 ---
 

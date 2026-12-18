@@ -205,7 +205,7 @@ class Diagram:
 
 # 1. Architecture and privacy boundary -------------------------------------------------
 def d1() -> Diagram:
-    g = Diagram("architecture", "Diagram 1 · Architecture", "System architecture and privacy boundary",
+    g = Diagram("architecture", "Architecture", "System architecture and privacy boundary",
                 "Caller audio is transcribed and stripped of personal data in a private zone; only placeholders "
                 "reach routing, the local model, the voice guard and the logs.", 1256, 760)
     g.zone(24, 80, 160, 560, "CALLER")
@@ -255,7 +255,7 @@ def d1() -> Diagram:
 
 # 2. Call state flow -----------------------------------------------------------------------
 def d2() -> Diagram:
-    g = Diagram("call-states", "Diagram 2 · State machine", "Call state flow",
+    g = Diagram("call-states", "State machine", "Call state flow",
                 "Call states for missing card digits, missing references and card-block confirmation; a scam signal "
                 "in any state opens a fraud case first.", 1160, 680)
     g.zone(120, 72, 792, 432, "ANY STATE", dashed=True)
@@ -291,7 +291,7 @@ def d2() -> Diagram:
 
 # 3. Privacy vault flow (sequence) -----------------------------------------------------
 def d3() -> Diagram:
-    g = Diagram("privacy-flow", "Diagram 3 · Sequence", "Privacy vault flow",
+    g = Diagram("privacy-flow", "Sequence", "Privacy vault flow",
                 "Sequence showing personal data kept in a temporary vault while the coordinator, model and logs "
                 "see only placeholders, and spoken replies carry masked labels.", 1080, 860)
     cols = [("Caller", "external", 96), ("Listen + Clean", "backend", 268), ("Masker + Vault", "focal", 440),
@@ -349,7 +349,7 @@ def d3() -> Diagram:
 
 # 4. Test data and quality-check loop ------------------------------------------------------
 def d4() -> Diagram:
-    g = Diagram("data-plan", "Diagram 4 · Data flow", "Test data and quality-check loop",
+    g = Diagram("data-plan", "Data flow", "Test data and quality-check loop",
                 "Synthetic data feeds development checks; consented recordings and held-out sets are used for "
                 "scoring only and never for tuning.", 1040, 600)
     g.zone(24, 72, 720, 120, "SYNTHETIC · DEVELOPMENT")
@@ -381,7 +381,7 @@ def d4() -> Diagram:
 
 # 5. Response speed: backup page vs live call ---------------------------------------------
 def d5() -> Diagram:
-    g = Diagram("speed-paths", "Diagram 5 · Swimlane", "Response speed: backup page vs live call",
+    g = Diagram("speed-paths", "Swimlane", "Response speed: backup page vs live call",
                 "Two lanes compare the push-to-talk page, which waits for each full step, with the live call, which "
                 "streams and allows barge-in; stage times are measured P50 values.", 1120, 440)
     g.zone(24, 72, 1072, 112, "BACKUP PUSH-TO-TALK PAGE · WAITS FOR EACH STEP")
@@ -406,7 +406,7 @@ def d5() -> Diagram:
 
 # 6. Demo setup vs regulated bank setup ----------------------------------------------------
 def d6() -> Diagram:
-    g = Diagram("demo-vs-production", "Diagram 6 · Architecture", "Demo setup vs regulated bank setup",
+    g = Diagram("demo-vs-production", "Architecture", "Demo setup vs regulated bank setup",
                 "The Dec 18 demo runs on one GPU desktop behind a tunnel; a vendor-neutral bank production setup "
                 "adds a private gateway, clusters, an encrypted vault and warm agent transfer.", 1288, 624)
     g.zone(24, 72, 712, 120, "DEC 18 DEMO · ONE GPU DESKTOP")
@@ -442,7 +442,7 @@ def d6() -> Diagram:
 
 # 7. Improvement and tuning loop ------------------------------------------------------------
 def d7() -> Diagram:
-    g = Diagram("improvement-loop", "Diagram 7 · Process", "Voicebot improvement and tuning loop",
+    g = Diagram("improvement-loop", "Process", "Voicebot improvement and tuning loop",
                 "Live tests and redacted logs become findings and synthetic tuning data; each fix ships only after "
                 "tests, evals, an independent review and the owner's approval. Held-out sets only score.", 1032, 600)
     g.zone(24, 80, 984, 120, "LEARN · LIVE TESTS AND SYNTHETIC DATA")
@@ -478,7 +478,7 @@ def d7() -> Diagram:
 
 # 8. System map: components, connections and data ------------------------------------------
 def d8() -> Diagram:
-    g = Diagram("system-map", "Diagram 8 · Architecture", "System map: components, connections and data",
+    g = Diagram("system-map", "Architecture", "System map: components, connections and data",
                 "Callers reach the desktop through a tunnel; speech is transcribed and masked before the orchestrator, "
                 "which uses the mock bank, the bilingual knowledge base and a model gateway over two local model hosts. "
                 "Synthetic and held-out data sit outside the call path.", 1392, 760)

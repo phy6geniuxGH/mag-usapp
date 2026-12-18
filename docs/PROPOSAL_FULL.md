@@ -1,6 +1,6 @@
-# Mag-usapp: Taglish Voice Assistant for Digital Banking
+# Mag-usa₱₱: Taglish Voice Assistant for Digital Banking
 
-> **Status:** Stakeholder Draft v0.5 (2026-12-18, Manila time; app v1.0.0.0), adding the model gateway over two local machines, the redesigned call screen, browser security headers, the UAT script, and two new diagrams (improvement loop and system map). Every number is labelled **measured**, **target**, or **assumed**. Live demo: [https://mag-usapp.stream](https://mag-usapp.stream).
+> **Notes:** Stakeholder Draft v0.5 (2026-12-18, Manila time; app v1.0.0.0), adding the model gateway over two local machines, the redesigned call screen, browser security headers, the UAT script, and two new diagrams (improvement loop and system map). Every number is labelled **measured**, **target**, or **assumed**. Live demo: [https://mag-usapp.stream](https://mag-usapp.stream).
 >
 > **Fictional e-wallet brand:** CurieMeowPay (synthetic customers and fictional demo policies only; `0` real personal records, measured).
 
@@ -12,7 +12,7 @@
 Philippine e-wallet and banking customers naturally speak Taglish, a fluid mix of Tagalog and English. Standard phone menus and off-the-shelf voice bots struggle with mixed languages, multi-part questions, and local banking terms. The likely result (assumed, to confirm with contact-center data) is frustrated callers, repeat or abandoned calls, and contact-center time spent on routine balance and fee questions.
 
 ### What I Built
-**Mag-usapp** (from the Tagalog *mag-usap*, "to talk", plus "p" for app) is a working Taglish voice assistant for **CurieMeowPay**, a fictional Philippine e-wallet. Callers open a **live web link** and speak in a **real-time voice call** where they can interrupt the assistant mid-sentence (called *barge-in*). The assistant checks balances, blocks lost cards, tracks transfers, answers fee and policy questions in English or Tagalog, and puts scam reports ahead of every other request.
+**Mag-usa₱₱** (from the Tagalog *mag-usap*, "to talk", plus a "p" for app, with the double "p" written as Philippine peso signs) is a working Taglish voice assistant for **CurieMeowPay**, a fictional Philippine e-wallet. Callers open a **live web link** and speak in a **real-time voice call** where they can interrupt the assistant mid-sentence (called *barge-in*). The assistant checks balances, blocks lost cards, tracks transfers, answers fee and policy questions in English or Tagalog, and puts scam reports ahead of every other request.
 
 ### Who It Helps
 - **Customers:** Get natural Taglish help in seconds without pressing phone-menu buttons or repeating card numbers.
@@ -33,20 +33,17 @@ The core text engine is fast, privacy-tested, and live on my demo hardware. My m
 | **Reply speed** | Local account turns `2.23 s` P50 / `3.07 s` P95; Tunnel (`mag-usapp.stream`) `2.65 s` P50 / `2.89 s` P95; Policy turns (AI on) `5.19 s` local / `5.59 s` tunnel P50 (measured) | Fast account replies under `1.5 s` typical, under `2.5 s` worst-case; honest policy P50/P95 (target) | Measured on RTX 4060; TTS variance (`~2.0 s`) largest account stage |
 
 ### What I Ask For
-1. **Try the Dec 18 live demo:** Test a real-time Taglish voice call over the live web link and review the short demo video.
-2. **Confirm product priorities:** Answer the five scoping questions in Section 11 (mobile app vs phone hotline, privacy retention, and success definitions).
-3. **Approve Phase 1 (Shadow Pilot):** Run the assistant silently in the background on consented real calls to measure true Taglish accuracy before any live customer hears it.
+1. **Try the Dec 18 live demo:** Test a real-time Taglish voice call over the live web link.
 
 **Dec 18 Demo Deliverables:**
 - **Live web link:** [https://mag-usapp.stream](https://mag-usapp.stream) (real-time voice call with live interruption, local AI model on for policy answers, push-to-talk button for noisy places, and spoken push-to-talk backup page)
-- **Demo video (`3 to 5 minutes`, target):** `[TBD: recorded Taglish call link]`
-- **Source repository:** `[TBD: repository link]`
+- **Source repository:** [https://github.com/phy6geniuxGH/mag-usapp](https://github.com/phy6geniuxGH/mag-usapp)
 
 ---
 
 ## 2. What Kind of System This Is
 
-Mag-usapp is a **step-by-step voice assistant** (called a *cascaded pipeline*): it listens to speech, converts it to text, masks personal data, runs verified banking rules, and speaks the reply aloud.
+Mag-usa₱₱ is a **step-by-step voice assistant** (called a *cascaded pipeline*): it listens to speech, converts it to text, masks personal data, runs verified banking rules, and speaks the reply aloud.
 
 ### Why I Chose Step-by-Step over All-in-One Voice AI for Banking
 - **Full audit trail:** Regulated banks need written records of what the caller said, which policy was quoted, and what action was taken.
@@ -153,9 +150,9 @@ Since v0.4, three things changed in the demo:
 - **A call screen people can follow:** the live page shows the call state, a microphone level meter, an "Interrupted" flash on barge-in, plain error messages with a Reconnect button, and a transcript with privacy badges and a TL or EN tag on each reply. The push-to-talk page runs one turn at a time and never sends a recording after End session.
 - **Browser security:** every response carries strict security headers, including a Content Security Policy with a fresh nonce on each page.
 
-Diagram 8 maps every component, connection and data set.
+Diagram 2 maps every component, connection and data set.
 
-### Diagram 8: System Map (Components, Connections and Data)
+### Diagram 2: System Map (Components, Connections and Data)
 
 ![System map: callers reach the desktop through a tunnel; speech is transcribed and masked before the orchestrator, which uses the mock bank, the knowledge base and a model gateway over two local model hosts; synthetic and held-out data sit outside the call path](diagrams/system-map.png)
 
@@ -189,7 +186,7 @@ Callers often combine two requests in a single breath, such as checking a balanc
 
 If a scam signal appears anywhere in the sentence, it immediately overrides all other requests and any pending card-block confirmation. On `30` handwritten held-out phrases, the assistant counted the right number of questions **`96.7%` of the time (measured)**, above the **`95%` target**.
 
-#### Diagram 4: Call State Flow (Multi-Question, Confirmation, and Scam Priority)
+#### Diagram 3: Call State Flow (Multi-Question, Confirmation, and Scam Priority)
 
 ![Call state flow: missing card digits, missing reference and card-block confirmation, with scam priority from any state](diagrams/call-states.png)
 
@@ -237,7 +234,7 @@ Spoken numbers are converted to digits and masked into safe placeholders before 
 
 If a caller accidentally reads an OTP or PIN aloud, the assistant scrubs and **deletes it immediately** without ever placing it in the vault.
 
-#### Diagram 3: Privacy Vault Flow
+#### Diagram 4: Privacy Vault Flow
 
 ![Privacy vault flow: raw values stay in the session vault; the coordinator, model and logs see only placeholders](diagrams/privacy-flow.png)
 
@@ -371,7 +368,7 @@ Account actions (checking a balance, blocking a card, checking a transfer, or lo
 ### Real-Time Voice Call Plan
 The Dec 18 MVP uses **Pipecat** (a real-time voice-streaming framework) over a live web link so callers can talk naturally and interrupt the assistant mid-sentence (`under 0.3 s` stop time, target). Inside the live call screen, a push-to-talk button stays available as an instant "I am done speaking" signal for noisy places, and the simpler push-to-talk web page remains ready as a backup.
 
-### Diagram 2: Response Speed Comparison (Backup Page vs Real-Time Voice Call)
+### Diagram 6: Response Speed Comparison (Backup Page vs Real-Time Voice Call)
 
 ![Response speed: the push-to-talk page waits for each step; the live call streams and allows barge-in](diagrams/speed-paths.png)
 
@@ -448,7 +445,7 @@ Held-out sets only score.
 
 *Caption: How each fix is found, tuned on synthetic data, checked, reviewed and shipped; held-out sets never tune anything.*
 
-### Diagram 6: Demo Setup vs Regulated Bank Setup (Vendor-Neutral)
+### Diagram 8: Demo Setup vs Regulated Bank Setup (Vendor-Neutral)
 
 ![Demo setup on one GPU desktop behind a tunnel versus a vendor-neutral regulated bank production setup](diagrams/demo-vs-production.png)
 
@@ -493,7 +490,7 @@ Unless completed before Dec 18, automatic audio-quality monitoring is planned as
 
 ---
 
-## 11. Questions for Stakeholders
+## 11. Items to Consider by the Stakeholders and Developers
 
 1. **Primary channel:** Should the first production launch focus on in-app voice (signed-in mobile users), a traditional phone hotline, or both?
 2. **Current accuracy baseline:** What speech system is in use today, and how accurately does it understand Taglish and spoken numbers?
