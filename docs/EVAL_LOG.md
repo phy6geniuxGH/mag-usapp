@@ -153,7 +153,7 @@ By language bucket: `en` (`69` rows, `69` spans, `1` leaked, `0.0145`), `mixed` 
 
 ## 2026-12-17 mixed digits and grouped accounts, v0.1.0.1
 
-Measured on Windows with `python -m evals.run_privacy_eval` and `voicebot.__file__ = <repo>/src\voicebot\__init__.py`. The account format came from synth/pii_gen.py (two groups of five). The held-out set was scored only through the aggregate evaluator.
+Measured on Windows with `python -m evals.run_privacy_eval` and `voicebot.__file__ = <repo>/src/voicebot/__init__.py`. The account format came from synth/pii_gen.py (two groups of five). The held-out set was scored only through the aggregate evaluator.
 
 The original independent held-out result remains **3/209 leaked spans (1.4%, measured)**, including 15/18 accounts detected. The same generator produced the evaluation set and supplied the grouping specification for this fix. The repeat score after a fix informed by the generator spec is **optimistic, not independent**. Measured repeat counts were 18/18 accounts detected, 0/209 leaked spans and 0/30 false redactions on clean rows.
 
@@ -161,7 +161,7 @@ The original independent held-out result remains **3/209 leaked spans (1.4%, mea
 
 > **Scope label:** Every number in this section is **synthetic-only (edge-tts voices); real-voice T7 pending**.
 
-Measured on Windows (RTX 4060, `faster-whisper` `large-v3-turbo`, CUDA float16, `voicebot.__file__ = <repo>/src\voicebot\__init__.py`) on `360` synthetic clips (`120` utterances from `data/synth/text.jsonl` x `3` channels: `clean`, `noise_10db`, `phone`, generated via `synth/voice_gen.py` with `edge-tts` voices). Digit scoring is split into `id_digit_exact` (`evals/wer.py:id_digit_exact`, whole-string multiset exact match for card, phone, and reference digits on `has_digits=True` rows using manifest PII spans, collapsing spaces/hyphens/commas/periods) and `amount_exact` (`evals/wer.py:amount_exact`, numeric equality for peso amounts ignoring thousands commas and trailing zeros). No per-row transcripts are logged.
+Measured on Windows (RTX 4060, `faster-whisper` `large-v3-turbo`, CUDA float16, `voicebot.__file__ = <repo>/src/voicebot/__init__.py`) on `360` synthetic clips (`120` utterances from `data/synth/text.jsonl` x `3` channels: `clean`, `noise_10db`, `phone`, generated via `synth/voice_gen.py` with `edge-tts` voices). Digit scoring is split into `id_digit_exact` (`evals/wer.py:id_digit_exact`, whole-string multiset exact match for card, phone, and reference digits on `has_digits=True` rows using manifest PII spans, collapsing spaces/hyphens/commas/periods) and `amount_exact` (`evals/wer.py:amount_exact`, numeric equality for peso amounts ignoring thousands commas and trailing zeros). No per-row transcripts are logged.
 
 ### Bucketed accuracy (`--language tl`, synthetic-only (edge-tts voices); real-voice T7 pending)
 
@@ -206,7 +206,7 @@ Key observations (synthetic-only (edge-tts voices); real-voice T7 pending):
 
 ## Dialog metrics (b0025)
 
-Measured 2026-12-17 on Windows, v0.1.0.2, with `python -m evals.run_dialog_eval` and `voicebot.__file__ = <repo>/src\voicebot\__init__.py`. The team wrote these 20 synthetic scripts (mt001 through mt020). They measure regression coverage and provide no independent held-out estimate. Offline text replay uses the real orchestrator with model calls disabled. It excludes deferred turns, including the second strike in mt010.
+Measured 2026-12-17 on Windows, v0.1.0.2, with `python -m evals.run_dialog_eval` and `voicebot.__file__ = <repo>/src/voicebot/__init__.py`. The team wrote these 20 synthetic scripts (mt001 through mt020). They measure regression coverage and provide no independent held-out estimate. Offline text replay uses the real orchestrator with model calls disabled. It excludes deferred turns, including the second strike in mt010.
 
 | Metric | Measured |
 |---|---:|
@@ -251,8 +251,6 @@ Two changes in `src/voicebot/live/bot.py`: an utterance that ends in an open dig
 
 Open, seen in redacted turn traces: Tagalog digit words in the last group are sometimes misheard ("pito walo siyam" came back as a non-digit word), matching the `68.8%` Tagalog digit accuracy in c0045, and a stray word from silence was once joined to the next turn, which sent it to the slower model path.
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 ## 2026-12-17 faster barge-in: speech-start settings, v0.1.0.5
 
 Same setup as the entry above (RTX 4060, local socket, synthetic edge-tts caller, real-voice T7 pending, aggregates only, one socket with repeated trials, nothing else on the GPU). Changes to `evals/bench_live_turns.py`: audio is paced on one clock (a plain `sleep(0.02)` lasts about `31 ms` on Windows, so earlier runs sent audio about `1.5x` slower than real time and stretched every pause; with the clock, requested pauses of `0.3` to `1.5 s` measured within `15 ms` on an in-memory sink), and a false barge-in part plays `1.5 s` of steady white noise (RMS `300` and `1000` on int16) while the bot speaks and counts stops.
@@ -280,7 +278,7 @@ Target `< 0.3 s`: met with the new default (measured, synthetic caller, local so
 ## Tagalog spoken-digit prompt hint and dialog cancel wording (c0048)
 
 > **Scope label:** Every speech number in this section is **synthetic-only (`edge-tts` voices); real-voice T7 pending**.
-> **GPU state:** Measured on Windows (RTX 4060, `faster-whisper` `large-v3-turbo`, CUDA float16, `--language tl`, `voicebot.__file__ = <repo>/src\voicebot\__init__.py`) on 2026-12-17 20:34–20:37 Manila time with **nothing else running on the GPU**. No per-row transcripts are logged.
+> **GPU state:** Measured on Windows (RTX 4060, `faster-whisper` `large-v3-turbo`, CUDA float16, `--language tl`, `voicebot.__file__ = <repo>/src/voicebot/__init__.py`) on 2026-12-17 20:34–20:37 Manila time with **nothing else running on the GPU**. No per-row transcripts are logged.
 
 **What shipped (hint only):**
 1. **Balanced bilingual digit prompt (`src/voicebot/speech/stt.py`):** Added English (`zero..nine`) and Tagalog (`isa..siyam`) digit words to the shared `PROMPT` (CUDA `faster-whisper` and Apple Silicon `mlx-whisper`).

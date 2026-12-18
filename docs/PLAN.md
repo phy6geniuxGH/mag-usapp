@@ -33,7 +33,7 @@ Items that need my own time go last, so they run on the final build. My open ite
 2. Live-demo routing fixes (`feature/fsdc-a0025-live_demo_fixes`): greetings, language switch, repeat, complaints, case questions, cash-in, an honest no-answer offer and spoken email redaction. Found in two text-logged live calls; review, merge, retest on the live link.
 3. KB facts I still owe: cash-in channels and fees, fraud team contact, callback times, card products, subscriptions and case statuses (see the checklist).
 4. LLM gateway (`feature/fsdc-a0026-llm_gateway`): several Ollama hosts (RTX 4060, MacBook, Mac mini) with failover or round robin (`docs/LLM_GATEWAY.md`). Then, optionally, a larger model on a Mac, compared against the current model on the same live-call lines.
-5. Last: T7 recordings (refine set, Form A and Form B per `docs/RECORDING_SCRIPTS.md`), then score them.
+5. Last: T7 recordings (refine set, Form A and Form B, from recording scripts kept private because Forms A and B are for scoring only), then score them.
 6. Last: demo video (T9), recorded on the final build after the T7 numbers are in.
 
 ## Tasks (one Orca worktree each)
