@@ -1,7 +1,7 @@
 """Render the proposal Markdown files to PDF with the redrawn diagrams.
 
 Usage: python docs/build_proposal_pdf.py
-Writes docs/Mag-usapp_Proposal.pdf and docs/Mag-usapp_Proposal_Full.pdf.
+Writes docs/Mag-usapp_Proposal.pdf, docs/Mag-usapp_Proposal_Full.pdf and the one-page docs/Mag-usapp_Try_It.pdf.
 Needs the `markdown` package and Playwright with Chromium. Images are embedded as data URIs;
 the collapsed Mermaid source sections are left out of the PDF.
 """
@@ -16,7 +16,9 @@ import markdown
 from playwright.sync_api import sync_playwright
 
 DOCS = Path(__file__).resolve().parent
-FILES = {"PROPOSAL.md": "Mag-usapp_Proposal.pdf", "PROPOSAL_FULL.md": "Mag-usapp_Proposal_Full.pdf"}
+FILES = {"PROPOSAL.md": ("Mag-usapp_Proposal.pdf", "proposal"),
+         "PROPOSAL_FULL.md": ("Mag-usapp_Proposal_Full.pdf", "proposal"),
+         "TRY_IT.md": ("Mag-usapp_Try_It.pdf", "try it")}
 
 CSS = """
 @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
@@ -80,13 +82,13 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page()
-        for md, pdf in FILES.items():
+        for md, (pdf, label) in FILES.items():
             page.set_content(to_html(DOCS / md), wait_until="networkidle")
             page.evaluate("document.fonts.ready")
             page.pdf(path=str(DOCS / pdf), format="A4", print_background=True, display_header_footer=True,
                      header_template="<span></span>",
                      footer_template='<div style="font-size:7pt;width:100%;text-align:center;color:#4f5d75;">'
-                                     'Mag-usapp proposal · <span class="pageNumber"></span> / '
+                                     f'Mag-usa₱₱ {label} · <span class="pageNumber"></span> / '
                                      '<span class="totalPages"></span></div>',
                      margin={"top": "16mm", "bottom": "18mm", "left": "15mm", "right": "15mm"})
             print(pdf)
